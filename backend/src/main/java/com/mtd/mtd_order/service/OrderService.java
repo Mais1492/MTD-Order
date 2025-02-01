@@ -18,5 +18,5 @@ public interface OrderService {
 
     List<MtdOrder> getAll();
 
-    List<MtdOrder> getAllByUserId(Long userId);
+    List<MtdOrder> getAllByCompanyId(Long companyId);
 }

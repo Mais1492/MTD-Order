@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { OrderComponent } from './features/order/components/order/order.component';
 
 @Component({
   selector: 'app-root',

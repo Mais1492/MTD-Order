@@ -1,0 +1,55 @@
+<div class="order-container mat-elevation-z8">
+    <h2>Orders</h2>
+  
+    <!-- Loading State -->
+    <ng-container *ngIf="orders$ | async as orders; else loading">
+      <table mat-table [dataSource]="orders" class="mat-table">
+        
+        <!-- ID Column -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef> ID </th>
+          <td mat-cell *matCellDef="let order"> {{ order.id }} </td>
+        </ng-container>
+  
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef> Status </th>
+          <td mat-cell *matCellDef="let order"> {{ order.status }} </td>
+        </ng-container>
+  
+        <!-- Commission Column -->
+        <ng-container matColumnDef="commission">
+          <th mat-header-cell *matHeaderCellDef> Commission </th>
+          <td mat-cell *matCellDef="let order"> {{ order.commission }} </td>
+        </ng-container>
+  
+        <!-- Company Name Column -->
+        <ng-container matColumnDef="company">
+          <th mat-header-cell *matHeaderCellDef> Company </th>
+          <td mat-cell *matCellDef="let order"> {{ order.company.name }} </td>
+        </ng-container>
+  
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef> Actions </th>
+          <td mat-cell *matCellDef="let order">
+            <button mat-button color="primary" (click)="viewOrder(order)">View</button>
+          </td>
+        </ng-container>
+  
+        <!-- Header and Row Declaration -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+  
+      <!-- Empty State -->
+      <div *ngIf="orders.length === 0">
+        <p>No orders found.</p>
+      </div>
+    </ng-container>
+  
+    <ng-template #loading>
+      <mat-spinner></mat-spinner>
+    </ng-template>
+  </div>
+  

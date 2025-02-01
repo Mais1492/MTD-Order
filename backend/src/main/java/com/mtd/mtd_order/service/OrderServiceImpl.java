@@ -39,8 +39,8 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<MtdOrder> getAllByUserId(Long userId) {
-        return orderRepository.findAllByCompanyId(userId);
+    public List<MtdOrder> getAllByCompanyId(Long companyId) {
+        return orderRepository.findAllByCompanyId(companyId);
     }
 
 }

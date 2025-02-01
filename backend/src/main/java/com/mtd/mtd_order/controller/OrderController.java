@@ -66,5 +66,15 @@ public class OrderController {
         return ResponseEntity.ok(orders);
     }
 
+    /**
+     * Retrieves all orders for a given company.
+     *
+     * @return a ResponseEntity containing a list of orders and HTTP status.
+     */
+    @GetMapping("/company/{companyId}")
+    public ResponseEntity<List<MtdOrder>> getAllByCompanyId(@PathVariable Long companyId) {
+        List<MtdOrder> orders = mrOrderService.getAllByCompanyId(companyId);
+        return ResponseEntity.ok(orders);
+    }
 
 }
