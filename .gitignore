@@ -54,3 +54,4 @@ typings/
 # Git-related ignores
 .gitignore
 /frontend/package-lock.json
+/frontend/.vscode
