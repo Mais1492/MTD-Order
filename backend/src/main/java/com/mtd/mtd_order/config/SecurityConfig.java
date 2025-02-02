@@ -4,10 +4,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 
 @Configuration
-public class SecurityConfig {
+public class SecurityConfig implements WebMvcConfigurer {
 
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -16,8 +18,9 @@ public class SecurityConfig {
                         .requestMatchers("/h2-console/**").permitAll() // Allow access to H2 console
                         .anyRequest().permitAll()
                 )
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/h2-console/**") // Disable CSRF for H2 console
+                .csrf(csrf -> csrf.disable()
+                        /*.ignoringRequestMatchers("/h2-console/**") // Disable CSRF for H2 console
+                        .ignoringRequestMatchers("/**")*/
                 )
                 .headers(headers -> headers
                         .frameOptions(frameOptions -> frameOptions
@@ -26,5 +29,15 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        // Allow cross-origin requests from Angular frontend
+        registry.addMapping("/api/**")
+                .allowedOrigins("http://localhost:4200")  // Replace with your frontend URL if different
+                .allowedMethods("GET", "POST", "PUT", "DELETE")
+                .allowedHeaders("*")
+                .allowCredentials(true);
     }
 }

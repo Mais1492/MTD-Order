@@ -11,7 +11,7 @@ import java.util.List;
 
 
 /**
- * REST controller for managing users.
+ * REST controller for managing orders.
  */
 @RestController
 @RequestMapping("/api/orders")
@@ -75,6 +75,12 @@ public class OrderController {
     public ResponseEntity<List<MtdOrder>> getAllByCompanyId(@PathVariable Long companyId) {
         List<MtdOrder> orders = mrOrderService.getAllByCompanyId(companyId);
         return ResponseEntity.ok(orders);
+    }
+
+    @GetMapping("/test")
+    public ResponseEntity<String> testConnection() {
+
+        return ResponseEntity.ok("Success");
     }
 
 }
