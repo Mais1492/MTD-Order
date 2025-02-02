@@ -1,0 +1,35 @@
+<mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>      
+        <img id="logo" src="assets/images/mtd-logo.png" alt="MTD-logo" />
+      </mat-card-title>
+    </mat-card-header>
+  
+    <mat-card-content>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Username</mat-label>
+          <input matInput formControlName="username" placeholder="Enter your username" />
+          <mat-error *ngIf="f['username'].hasError('required') && f['username'].touched">
+            Username is required
+          </mat-error>
+        </mat-form-field>
+  
+        <mat-form-field appearance="fill" class="form-field">
+          <mat-label>Password</mat-label>
+          <input matInput formControlName="password" type="password" placeholder="Enter your password" />
+          <mat-error *ngIf="f['password'].hasError('required') && f['password'].touched">
+            Password is required
+          </mat-error>
+        </mat-form-field>
+  
+        <div class="button-container">
+          <button mat-raised-button color="primary" [disabled]="loading" type="submit">
+            <span *ngIf="loading">Logging in...</span>
+            <span *ngIf="!loading">Login</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+  

@@ -1,9 +1,6 @@
 package com.mtd.mtd_order.controller;
 
 import com.mtd.mtd_order.dto.mtduser.UserDetailDTO;
-import com.mtd.mtd_order.dto.mtduser.UserListDTO;
-import com.mtd.mtd_order.dto.mtduser.UserModifyDTO;
-import com.mtd.mtd_order.dto.mtduser.PagedResponseDTO;
 import com.mtd.mtd_order.mapper.UserMapper;
 import com.mtd.mtd_order.model.MtdUser;
 import com.mtd.mtd_order.service.UserService;
@@ -37,13 +34,13 @@ public class UserController {
      *
      * @return a ResponseEntity containing the created user detail DTO and HTTP status.
      */
-    @PostMapping
+    /*@PostMapping
     public ResponseEntity<UserDetailDTO> create(@RequestBody UserModifyDTO createDTO) {
         MtdUser user = userMapper.toEntity(createDTO);
         MtdUser savedUser = userService.create(user);
         UserDetailDTO detailDTO = userMapper.toDetailDTO(savedUser);
         return new ResponseEntity<>(detailDTO, HttpStatus.CREATED);
-    }
+    }*/
 
     /**
      * Retrieves a user by id.
@@ -52,18 +49,18 @@ public class UserController {
      *
      * @return a ResponseEntity containing the user detail DTO and HTTP status.
      */
-    @GetMapping("/{id}")
+    /*@GetMapping("/{id}")
     public ResponseEntity<UserDetailDTO> get(@PathVariable Long id) {
         UserDetailDTO user = userService.getDetailDTO(id);
         return ResponseEntity.ok(user);
-    }
+    }*/
 
     /**
      * Retrieves all users.
      *
      * @return a ResponseEntity containing a list of user list DTOs and HTTP status.
      */
-    @GetMapping
+    /*@GetMapping
     public ResponseEntity<PagedResponseDTO<UserListDTO>> getAll(
             @RequestParam(name = "pageSize", defaultValue = "50", required = false) int pageSize,
             @RequestParam(name = "page", required = true) int page,
@@ -81,7 +78,7 @@ public class UserController {
         );
 
         return ResponseEntity.ok(response);
-    }
+    }*/
 
     /**
      * Updates an existing user.
@@ -91,13 +88,13 @@ public class UserController {
      *
      * @return a ResponseEntity containing the updated user detail DTO and HTTP status.
      */
-    @PutMapping("/{id}")
+    /*@PutMapping("/{id}")
     public ResponseEntity<UserDetailDTO> update(@PathVariable Long id, @RequestBody UserModifyDTO updateDTO) {
         MtdUser userToUpdate = userMapper.toEntity(id, updateDTO);
         MtdUser updatedUser = userService.update(userToUpdate);
         UserDetailDTO detailDTO = userMapper.toDetailDTO(updatedUser);
         return ResponseEntity.ok(detailDTO);
-    }
+    }*/
 
     /**
      * Deletes a user by id.
@@ -106,9 +103,9 @@ public class UserController {
      *
      * @return a ResponseEntity with no content and HTTP status.
      */
-    @DeleteMapping("/{id}")
+    /*@DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         userService.delete(id);
         return ResponseEntity.noContent().build();
-    }
+    }*/
 }

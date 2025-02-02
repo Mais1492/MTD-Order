@@ -1,7 +1,6 @@
 package com.mtd.mtd_order.service;
 
 import com.mtd.mtd_order.dto.mtduser.UserDetailDTO;
-import com.mtd.mtd_order.dto.mtduser.UserListDTO;
 import com.mtd.mtd_order.model.MtdUser;
 import org.springframework.data.domain.Page;
 
@@ -25,11 +24,4 @@ public interface UserService {
 
     void delete(Long id);
 
-    UserDetailDTO getDetailDTO(Long id);
-
-    Page<UserListDTO> getAllListDTOs(int page,
-                                     int size,
-                                     boolean active,
-                                     String filter,
-                                     String sort);
 }

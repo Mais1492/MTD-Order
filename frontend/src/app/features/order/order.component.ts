@@ -1,4 +1,4 @@
-import { HttpClient, HttpClientModule, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { Component } from '@angular/core';
 
 @Component({
@@ -17,7 +17,7 @@ export class OrderComponent {
   }
 
   fetchOrder() {
-    this.http.get('http://localhost:8080/api/orders/test', { responseType: 'text' })
+    this.http.get('http://localhost:8080/api/auth/register', { responseType: 'text' })
       .subscribe({
         next: (response) => this.responseText = response,
         error: () => this.responseText = 'Error fetching data'
