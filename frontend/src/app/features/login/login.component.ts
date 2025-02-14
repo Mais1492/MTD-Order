@@ -6,10 +6,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { ReactiveFormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { LoginService } from '../../core/services/login.service';
+import { AuthService } from '../../core/services/auth.service';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -31,6 +32,7 @@ export class LoginComponent {
   constructor(
     private formBuilder: FormBuilder,
     private loginService: LoginService,
+    private authService: AuthService,
     private router: Router,
     private snackBar: MatSnackBar
   ) {
@@ -55,7 +57,7 @@ export class LoginComponent {
 
     this.loginService.login(this.f['username'].value, this.f['password'].value).subscribe({
       next: (data) => {
-        localStorage.setItem('auth_token', data.token);
+        this.authService.saveToken(data.token),
         this.router.navigate(['/order']);
       },
       error: (error) => {

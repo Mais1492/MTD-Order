@@ -13,11 +13,44 @@ public class Company implements Serializable {
     private Long id;
 
     //  unique
-    private String companyName;
+    @Column(unique = true, nullable = false)
+    private String name;
 
     @OneToMany(mappedBy = "company")
-    private List<MtdOrder> users;
+    private List<MtdUser> users;
 
     @OneToMany(mappedBy = "company")
     private List<MtdOrder> orders;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<MtdUser> getUsers() {
+        return users;
+    }
+
+    public void setUsers(List<MtdUser> users) {
+        this.users = users;
+    }
+
+    public List<MtdOrder> getOrders() {
+        return orders;
+    }
+
+    public void setOrders(List<MtdOrder> orders) {
+        this.orders = orders;
+    }
 }
