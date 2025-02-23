@@ -1,21 +1,17 @@
-package com.mtd.mtd_order.service;
+package com.mtd.mtd_order.service.implementation;
 
-import com.mtd.mtd_order.dto.mtduser.UserDetailDTO;
-import com.mtd.mtd_order.dto.mtduser.UserListDTO;
 import com.mtd.mtd_order.exception.ResourceNotFoundException;
 import com.mtd.mtd_order.model.MtdUser;
 import com.mtd.mtd_order.repository.UserRepository;
-import com.mtd.mtd_order.util.PageableFactory;
+import com.mtd.mtd_order.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 /**
- * Service implementation for managing DocoUser entities.
+ * Service implementation for managing user entities.
  */
 @Service
 public class UserServiceImpl implements UserService {
@@ -58,21 +54,5 @@ public class UserServiceImpl implements UserService {
         } catch (EmptyResultDataAccessException e) {
             throw new ResourceNotFoundException("User not found with id " + id);
         }
-    }
-
-    @Override
-    public UserDetailDTO getDetailDTO(Long id) {
-        return userRepository.findDetailById(id);
-    }
-
-    @Override
-    public Page<UserListDTO> getAllListDTOs(int page,
-                                            int size,
-                                            boolean active,
-                                            String filter,
-                                            String sort) {
-        Pageable pageable = PageableFactory.create(page, size, sort);
-
-        return userRepository.findAllUserList(filter, pageable);
     }
 }

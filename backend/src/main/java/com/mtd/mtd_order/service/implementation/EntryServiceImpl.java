@@ -1,8 +1,9 @@
-package com.mtd.mtd_order.service;
+package com.mtd.mtd_order.service.implementation;
 
 import com.mtd.mtd_order.exception.ResourceNotFoundException;
 import com.mtd.mtd_order.model.Product;
 import com.mtd.mtd_order.repository.EntryRepository;
+import com.mtd.mtd_order.service.EntryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,10 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './features/login/login.component';
+import { OrderComponent } from './features/order/order.component';
 
 export const routes: Routes = [
-    { path: 'order', loadComponent: () => import('./order/order.component').then(m => m.OrderComponent) },
-    { path: '', redirectTo: '/order', pathMatch: 'full' },  // Redirect root to /order
-    { path: '**', redirectTo: '/order' } // Catch-all for unknown routes
+    { path: 'order', component: OrderComponent },
+    { path: 'login', component: LoginComponent },
+    { path: '', redirectTo: '/login', pathMatch: 'full' },  
+    { path: '**', redirectTo: '/login' }
 ];
