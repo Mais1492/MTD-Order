@@ -14,14 +14,10 @@ import java.util.Optional;
  * Repository interface for managing MtdOrder entities.
  */
 @Repository
-public interface EntryRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findById(@Param("id") Long id);
 
-    @Query("SELECT o.products "
-            + "FROM MtdOrder o "
-            + "WHERE o.id = :orderId")
+
     List<Product> findAllByOrderId(@Param("orderId") Long orderId);
-
-
 }

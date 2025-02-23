@@ -1,13 +1,19 @@
 package com.mtd.mtd_order.controller;
 
+import com.mtd.mtd_order.dto.mtdOrder.OrderDetailDTO;
+import com.mtd.mtd_order.enums.Role;
+import com.mtd.mtd_order.mapper.OrderMapper;
 import com.mtd.mtd_order.model.MtdOrder;
+import com.mtd.mtd_order.model.MtdUser;
 import com.mtd.mtd_order.service.OrderService;
+import com.mtd.mtd_order.service.UserService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 
 /**
@@ -17,15 +23,18 @@ import java.util.List;
 @RequestMapping("/api/orders")
 public class OrderController {
 
-    private final OrderService mrOrderService;
-    //private final MtdUserMapper mtdUserMapper;
+    private final OrderService orderService;
+    private final UserService userService;
+    private final OrderMapper orderMapper;
+
 
     @Autowired
-    public OrderController(OrderService mrOrderService/*, MtdUserMapper mtdUserMapper*/) {
-        this.mrOrderService = mrOrderService;
-        //this.mtdUserMapper = mtdUserMapper;
+    public OrderController(OrderService orderService, UserService userService, OrderMapper orderMapper) {
+        this.orderService = orderService;
+        this.userService = userService;
+        this.orderMapper = orderMapper;
     }
-    
+
 
 
     /**
@@ -53,7 +62,7 @@ public class OrderController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<MtdOrder> get(@PathVariable Long id) {
-        MtdOrder order = mrOrderService.get(id);
+        MtdOrder order = orderService.get(id);
         return ResponseEntity.ok(order);
     }
 
@@ -62,11 +71,13 @@ public class OrderController {
      *
      * @return a ResponseEntity containing a list of orders and HTTP status.
      */
-    @GetMapping
+    /*@GetMapping
     public ResponseEntity<List<MtdOrder>> getAll() {
         List<MtdOrder> orders = mrOrderService.getAll();
         return ResponseEntity.ok(orders);
     }
+
+     */
 
     /**
      * Retrieves all orders for a given company.
@@ -74,15 +85,24 @@ public class OrderController {
      * @return a ResponseEntity containing a list of orders and HTTP status.
      */
     @GetMapping("/company/{companyId}")
-    public ResponseEntity<List<MtdOrder>> getAllByCompanyId(@PathVariable Long companyId) {
-        List<MtdOrder> orders = mrOrderService.getAllByCompanyId(companyId);
+    public ResponseEntity<List<MtdOrder>> getAllByCompanyId(@PathVariable("companyId") Long companyId) {
+        List<MtdOrder> orders = orderService.getAllByCompanyId(companyId);
         return ResponseEntity.ok(orders);
     }
 
-    @GetMapping("/test")
-    public ResponseEntity<String> testConnection() {
+    @GetMapping
+    public ResponseEntity<List<OrderDetailDTO>> getOrdersForUser(@AuthenticationPrincipal UserDetails userDetails) {
+        MtdUser user = userService.getByUserUsername(userDetails.getUsername());
+        List<MtdOrder> orders;
 
-        return ResponseEntity.ok("Success");
+        if (user.getRole() == Role.ADMIN) {
+            orders = orderService.getAll();
+
+        } else {
+            orders = orderService.getAllByCompanyId(user.getCompany().getId());
+        }
+
+        return ResponseEntity.ok(orders.stream().map(orderMapper::toDetailDTO).toList());
     }
 
 }

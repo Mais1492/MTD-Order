@@ -18,6 +18,8 @@ public interface UserService {
 
     MtdUser get(Long id);
 
+    MtdUser getByUserUsername(String username);
+
     List<MtdUser> getAll();
 
     MtdUser update(MtdUser userDetails);

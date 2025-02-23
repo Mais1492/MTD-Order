@@ -1,4 +1,4 @@
-INSERT INTO COMPANY (ID, COMPANY_NAME) VALUES
+INSERT INTO COMPANY (ID, NAME) VALUES
 (1, 'Tech Solutions'),
 (2, 'Innovative Designs'),
 (3, 'Global Ventures');
