@@ -1,5 +1,6 @@
 package com.mtd.mtd_order.repository;
 
+import com.mtd.mtd_order.enums.OrderStatus;
 import com.mtd.mtd_order.model.MtdOrder;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +18,8 @@ public interface OrderRepository extends JpaRepository<MtdOrder, Long> {
 
     Optional<MtdOrder> findById(@Param("id") Long id);
 
-    List<MtdOrder> findAll();
+    List<MtdOrder> findAllByStatus(@Param("status") OrderStatus status);
 
-    List<MtdOrder> findAllByCompanyId(@Param("companyId") Long companyId);
+    List<MtdOrder> findAllByCompanyIdAndStatus(@Param("companyId") Long companyId,
+                                               @Param("status") OrderStatus status);
 }

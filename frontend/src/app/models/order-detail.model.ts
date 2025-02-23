@@ -4,6 +4,7 @@ export interface OrderDetail {
     commissionNumber: number;
     creationDate: string;
     deliveryDate: string; 
+    isStrictDeliveryDate: boolean;
     companyName: string;
   }
   

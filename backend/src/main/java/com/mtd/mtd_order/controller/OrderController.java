@@ -1,6 +1,7 @@
 package com.mtd.mtd_order.controller;
 
 import com.mtd.mtd_order.dto.mtdOrder.OrderDetailDTO;
+import com.mtd.mtd_order.enums.OrderStatus;
 import com.mtd.mtd_order.enums.Role;
 import com.mtd.mtd_order.mapper.OrderMapper;
 import com.mtd.mtd_order.model.MtdOrder;
@@ -44,14 +45,14 @@ public class OrderController {
      *
      * @return a ResponseEntity containing the created user detail DTO and HTTP status.
      */
-    @PostMapping
+    /*@PostMapping
     public ResponseEntity<MtdOrder> create(@RequestBody MtdOrder createDTO) {
-        /*MtdUser user = mtdUserMapper.toEntity(createDTO);
+        MtdUser user = mtdUserMapper.toEntity(createDTO);
         MtdUser savedUser = mtdUserService.create(user);
         MtdUserDetailDTO detailDTO = mtdUserMapper.toDetailDTO(savedUser);
-        return new ResponseEntity<>(detailDTO, HttpStatus.CREATED);*/
+        return new ResponseEntity<>(detailDTO, HttpStatus.CREATED);
         return new ResponseEntity<>(HttpStatus.MOVED_PERMANENTLY);
-    }
+    }*/
 
     /**
      * Retrieves an order by id.
@@ -84,22 +85,30 @@ public class OrderController {
      *
      * @return a ResponseEntity containing a list of orders and HTTP status.
      */
-    @GetMapping("/company/{companyId}")
+    /*@GetMapping("/company/{companyId}")
     public ResponseEntity<List<MtdOrder>> getAllByCompanyId(@PathVariable("companyId") Long companyId) {
         List<MtdOrder> orders = orderService.getAllByCompanyId(companyId);
-        return ResponseEntity.ok(orders);
-    }
+        //return ResponseEntity.ok(orders);
+        return new ResponseEntity<>(HttpStatus.MOVED_PERMANENTLY);
+    }*/
 
-    @GetMapping
-    public ResponseEntity<List<OrderDetailDTO>> getOrdersForUser(@AuthenticationPrincipal UserDetails userDetails) {
+    @PostMapping
+    public ResponseEntity<List<OrderDetailDTO>> getOrdersForUserByStatus(@RequestBody String status,
+                                                                         @AuthenticationPrincipal UserDetails userDetails) {
+        OrderStatus statusEnum = null;
+        // TODO extract status
+        /*if (status != null) {
+            statusEnum = OrderStatus.valueOf(status);
+        }*/
+
         MtdUser user = userService.getByUserUsername(userDetails.getUsername());
         List<MtdOrder> orders;
 
         if (user.getRole() == Role.ADMIN) {
-            orders = orderService.getAll();
+            orders = orderService.getAllByStatus(statusEnum);
 
         } else {
-            orders = orderService.getAllByCompanyId(user.getCompany().getId());
+            orders = orderService.getAllByCompanyIdAndStatus(user.getCompany().getId(), statusEnum);
         }
 
         return ResponseEntity.ok(orders.stream().map(orderMapper::toDetailDTO).toList());

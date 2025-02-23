@@ -10,6 +10,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrderDetail } from '../../models/order-detail.model';
 import { Product } from '../../models/product.model';
+import { ProductService } from '../../core/services/product.service';
 
 
 
@@ -29,31 +30,48 @@ import { Product } from '../../models/product.model';
   ]
 })
 export class OrderComponent implements OnInit, AfterViewInit {
-  displayedColumns: string[] = ['status', 'commission', 'commissionNumber', 'creationDate', 'deliveryDate', 'companyName'];  
+  // TODO define naming conventions for columns
+  // TODO define naming conventions for data sources
+  // TODO 
+
+  // TODO add user
+  displayedColumns: string[] = ['status', 'commission', 'commissionNumber', 'creationDate', 'deliveryDate', 'isStrictDeliveryDate', 'companyName'];  
   dataSource = new MatTableDataSource<OrderDetail>();
-  productColumns: string[] = ['name', 'articleNumber', 'color', 'size', 'amount']; // Define columns for products table
-  productDataSource = new MatTableDataSource<Product>(); // Add data source for products
+  productColumns: string[] = ['name', 'articleNumber', 'color', 'size', 'amount'];
+  productDataSource = new MatTableDataSource<Product>();
   selectedOrder: OrderDetail | null = null; 
   loading = false;
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort; 
 
+  columnLabels: { [key: string]: string } = {
+    status: 'Status',
+    commission: 'Kommission',
+    commissionNumber: 'Bestellnummer',
+    creationDate: 'Erstellungsdatum',
+    deliveryDate: 'Lieferdatum',
+    isStrictDeliveryDate: 'Fix',
+    companyName: 'Firma'
+  };
 
   constructor(
-    private orderService: OrderService
+    private orderService: OrderService,
+    private productService: ProductService
   ) {}
 
   ngOnInit() {
-    this.loadOrders();
+    // TODO include status dropdown "OPEN", "PROCESSING", "IN_DELIVERY", all
+    this.loadOrders("OPEN");
   }
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort;
   }
 
-  loadOrders() {
-    this.orderService.getOrders().subscribe({
+  // TODO redirect to new page for order details
+  loadOrders(status?: string) {
+    this.orderService.getOrdersByStatus(status).subscribe({
       next: (data) => {
         console.log(data);
         this.dataSource.data = data;
@@ -78,9 +96,9 @@ export class OrderComponent implements OnInit, AfterViewInit {
       this.loadProducts(this.selectedOrder.id);
   }
   }
-  
+
   loadProducts(orderId: number) {
-    this.orderService.getProductsByOrderId(orderId).subscribe({
+    this.productService.getProductsByOrderId(orderId).subscribe({
       next: (data) => {
         console.log(data);
         this.productDataSource.data = data;

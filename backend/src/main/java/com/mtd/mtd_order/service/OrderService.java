@@ -1,5 +1,6 @@
 package com.mtd.mtd_order.service;
 
+import com.mtd.mtd_order.enums.OrderStatus;
 import com.mtd.mtd_order.model.MtdOrder;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public interface OrderService {
 
     MtdOrder get(Long id);
 
-    List<MtdOrder> getAll();
+    List<MtdOrder> getAllByStatus(OrderStatus status);
 
-    List<MtdOrder> getAllByCompanyId(Long companyId);
+    List<MtdOrder> getAllByCompanyIdAndStatus(Long companyId, OrderStatus status);
 }

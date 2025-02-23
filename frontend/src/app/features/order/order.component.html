@@ -1,11 +1,13 @@
+<!-- TODO add "create order" button  -->
+
 <mat-card *ngIf="!loading" class="mat-card-spacing">
-  <mat-card-title>Orders</mat-card-title>
+  <mat-card-title>Bestellungen</mat-card-title>
 
   <mat-table [dataSource]="dataSource" matSort>
 
     <!-- Status Column -->
     <ng-container matColumnDef="status">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Status</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['status'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.status }}
       </mat-cell>
@@ -13,7 +15,7 @@
 
     <!-- Commission Column -->
     <ng-container matColumnDef="commission">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Commission</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['commission'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.commission }}
       </mat-cell>
@@ -21,7 +23,7 @@
 
     <!-- Commission Number Column -->
     <ng-container matColumnDef="commissionNumber">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Commission Number</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['commissionNumber'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.commissionNumber }}
       </mat-cell>
@@ -29,7 +31,7 @@
 
     <!-- Creation Date Column -->
     <ng-container matColumnDef="creationDate">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Creation Date</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['creationDate'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.creationDate | date: 'EEE, dd.MM.yyyy HH:mm:ss' }}
       </mat-cell>
@@ -37,15 +39,23 @@
 
     <!-- Delivery Date Column -->
     <ng-container matColumnDef="deliveryDate">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Delivery Date</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['deliveryDate'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.deliveryDate | date: 'EEE, dd.MM.yyyy' }}
       </mat-cell>
     </ng-container>
 
+    <!-- Is Strict Delivery Date -->
+    <ng-container matColumnDef="isStrictDeliveryDate">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['isStrictDeliveryDate'] }}</mat-header-cell>
+      <mat-cell *matCellDef="let order">
+        {{ order.isStrictDeliveryDate ? 'Yes' : 'No' }}
+      </mat-cell>
+    </ng-container>
+
     <!-- Company Name Column -->
     <ng-container matColumnDef="companyName">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Company Name</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['companyName'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
         {{ order.companyName }}
       </mat-cell>

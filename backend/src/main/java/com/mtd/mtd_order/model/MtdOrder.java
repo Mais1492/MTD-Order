@@ -14,6 +14,7 @@ public class MtdOrder {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    // TODO order can be deleted by user as long as status = OPEN
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
@@ -27,6 +28,8 @@ public class MtdOrder {
 
     // gewünscht - optional
     private LocalDateTime deliveryDate;
+
+    private Boolean isStrictDeliveryDate;
 
     @OneToMany(mappedBy = "order")
     private List<Product> products;
@@ -84,6 +87,14 @@ public class MtdOrder {
 
     public void setDeliveryDate(LocalDateTime deliveryDate) {
         this.deliveryDate = deliveryDate;
+    }
+
+    public Boolean getStrictDeliveryDate() {
+        return isStrictDeliveryDate;
+    }
+
+    public void setStrictDeliveryDate(Boolean strictDeliveryDate) {
+        isStrictDeliveryDate = strictDeliveryDate;
     }
 
     public Company getCompany() {

@@ -12,5 +12,6 @@ public record OrderDetailDTO(Long id,
                              Integer commissionNumber,
                              LocalDateTime creationDate,
                              LocalDate deliveryDate,
+                             Boolean isStrictDeliveryDate,
                              String companyName) {
 }

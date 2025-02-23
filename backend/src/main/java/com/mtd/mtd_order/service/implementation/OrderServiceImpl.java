@@ -1,6 +1,7 @@
 package com.mtd.mtd_order.service.implementation;
 
 
+import com.mtd.mtd_order.enums.OrderStatus;
 import com.mtd.mtd_order.exception.ResourceNotFoundException;
 import com.mtd.mtd_order.model.MtdOrder;
 import com.mtd.mtd_order.repository.OrderRepository;
@@ -35,13 +36,13 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<MtdOrder> getAll() {
-        return orderRepository.findAll();
+    public List<MtdOrder> getAllByStatus(OrderStatus status) {
+        return orderRepository.findAllByStatus(status);
     }
 
     @Override
-    public List<MtdOrder> getAllByCompanyId(Long companyId) {
-        return orderRepository.findAllByCompanyId(companyId);
+    public List<MtdOrder> getAllByCompanyIdAndStatus(Long companyId, OrderStatus status) {
+        return orderRepository.findAllByCompanyIdAndStatus(companyId, status);
     }
 
 }
