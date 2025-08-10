@@ -223,6 +223,15 @@ body {
   margin-bottom: 20px; /* Space between logo and title */
 }
 
+.detail-fields{
+  flex: 1 1 45%;     /* Adjust for two-column layout; change as needed */
+  min-width: 200px;  /* Ensure a minimum width */
+  display: inline-table;
+  flex-wrap: wrap;
+  gap: 4px;
+  
+}
+
 .login-container {
   display: flex;
   justify-content: center;
@@ -238,6 +247,12 @@ body {
   width: 100%;
   max-width: 400px;
   margin: auto;
+}
+
+
+.order-dialog-container {
+  align-self: stretch;   /* Let the container use full width available in its parent */
+  margin-top: 20px;      /* Optional: add extra top margin */
 }
 
 .form-field {

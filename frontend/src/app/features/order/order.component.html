@@ -1,15 +1,29 @@
 <!-- TODO add "create order" button  -->
 
 <mat-card *ngIf="!loading" class="mat-card-spacing">
+
+  <!-- Order list component -->
   <mat-card-title>Bestellungen</mat-card-title>
+
+  <!-- Status Dropdown for Filtering Orders (Reactive Form) -->
+  <form [formGroup]="orderForm">
+    <mat-form-field appearance="fill">
+      <mat-label>Status</mat-label>
+      <mat-select multiple formControlName="status" [disableOptionCentering]="true">
+        <mat-option *ngFor="let status of orderStatusOptions" [value]="status">
+          {{ OrderStatus.Display[status]}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
 
   <mat-table [dataSource]="dataSource" matSort>
 
-    <!-- Status Column -->
-    <ng-container matColumnDef="status">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['status'] }}</mat-header-cell>
+    <!-- User Name Column -->
+    <ng-container matColumnDef="user">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['user'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
-        {{ order.status }}
+        {{ order.companyName }}
       </mat-cell>
     </ng-container>
 
@@ -29,27 +43,16 @@
       </mat-cell>
     </ng-container>
 
-    <!-- Creation Date Column -->
-    <ng-container matColumnDef="creationDate">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['creationDate'] }}</mat-header-cell>
-      <mat-cell *matCellDef="let order">
-        {{ order.creationDate | date: 'EEE, dd.MM.yyyy HH:mm:ss' }}
-      </mat-cell>
-    </ng-container>
-
     <!-- Delivery Date Column -->
     <ng-container matColumnDef="deliveryDate">
       <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['deliveryDate'] }}</mat-header-cell>
       <mat-cell *matCellDef="let order">
-        {{ order.deliveryDate | date: 'EEE, dd.MM.yyyy' }}
-      </mat-cell>
-    </ng-container>
-
-    <!-- Is Strict Delivery Date -->
-    <ng-container matColumnDef="isStrictDeliveryDate">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['isStrictDeliveryDate'] }}</mat-header-cell>
-      <mat-cell *matCellDef="let order">
-        {{ order.isStrictDeliveryDate ? 'Yes' : 'No' }}
+        <a *ngIf="order.strictDeliveryDate" style="font-weight: bold;">
+          {{ order.deliveryDate | date: 'dd.MM.' }}
+        </a>
+        <a *ngIf="!order.strictDeliveryDate">
+          {{ order.deliveryDate | date: 'dd.MM.' }}
+        </a>
       </mat-cell>
     </ng-container>
 
@@ -61,63 +64,25 @@
       </mat-cell>
     </ng-container>
 
+    <!-- Status Column -->
+    <ng-container matColumnDef="status">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['status'] }}</mat-header-cell>
+      <mat-cell *matCellDef="let order">{{ order.status }}</mat-cell>
+    </ng-container>
+
     <!-- Header and Row Definitions -->
     <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: displayedColumns" 
-    (click)="onOrderSelect(row)"
-    [ngClass]="{'highlight-row': row === selectedOrder}">
-    </mat-row>  
-</mat-table>
+    <mat-row *matRowDef="let row; columns: displayedColumns" (click)="onOrderSelect(row)">
+      <!-- [ngClass]="{'highlight-row': row === selectedOrder}">-->
+    </mat-row>
+  </mat-table>
+
+  <button mat-mdc-button (click)="navigateToCreateOrder()">Create New Order</button>
+
 </mat-card>
 
 <!-- Loading Spinner (optional) -->
 <mat-card *ngIf="loading">
   <mat-card-title>Loading Orders...</mat-card-title>
-  <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
-</mat-card>
-
-<!-- Products Section -->
-<mat-card *ngIf="selectedOrder" class="mat-card-spacing">
-  <mat-card-title>Products for Order {{ selectedOrder.id }}</mat-card-title>
-  <mat-table [dataSource]="productDataSource">
-    <!-- Product Name Column -->
-    <ng-container matColumnDef="name">
-      <mat-header-cell *matHeaderCellDef>Product Name</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{ product.name }}</mat-cell>
-    </ng-container>
-
-    <!-- Product Article Number Column -->
-    <ng-container matColumnDef="articleNumber">
-      <mat-header-cell *matHeaderCellDef>Article Number</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{ product.articleNumber }}</mat-cell>
-    </ng-container>
-
-    <!-- Product Color Column -->
-    <ng-container matColumnDef="color">
-      <mat-header-cell *matHeaderCellDef>Color</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{ product.color }}</mat-cell>
-    </ng-container>
-
-    <!-- Product Size Column -->
-    <ng-container matColumnDef="size">
-      <mat-header-cell *matHeaderCellDef>Size</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{ product.size }}</mat-cell>
-    </ng-container>
-
-    <!-- Product Amount Column -->
-    <ng-container matColumnDef="amount">
-      <mat-header-cell *matHeaderCellDef>Amount</mat-header-cell>
-      <mat-cell *matCellDef="let product">{{ product.amount }}</mat-cell>
-    </ng-container>
-
-    <!-- Header and Row Definitions -->
-    <mat-header-row *matHeaderRowDef="productColumns"></mat-header-row>
-    <mat-row *matRowDef="let row; columns: productColumns"></mat-row>
-  </mat-table>
-</mat-card>
-
-<!-- Loading Spinner (optional) -->
-<mat-card *ngIf="loading">
-  <mat-card-title>Loading Products..</mat-card-title>
   <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
 </mat-card>

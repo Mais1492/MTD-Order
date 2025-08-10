@@ -8,77 +8,98 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { OrderDetail } from '../../models/order-detail.model';
-import { Product } from '../../models/product.model';
-import { ProductService } from '../../core/services/product.service';
+import { Order } from '../../models/order.model';
+import { OrderStatus } from '../../models/order-status.enum';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatOptionModule } from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
+import { Router } from '@angular/router';
 
 
 
 @Component({
   selector: 'app-order',
   templateUrl: './order.component.html',
-  styleUrls: ['./order.component.scss'], // Add your CSS here
+  styleUrls: ['./order.component.scss'],
   imports: [
     CommonModule,
-    MatCardModule,
+    ReactiveFormsModule,
     MatButtonModule,
+    MatCardModule,
     MatInputModule,
-    MatTableModule,
+    MatOptionModule,
     MatPaginatorModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
     MatSortModule,
-    MatProgressSpinnerModule
+    MatTableModule
   ]
 })
 export class OrderComponent implements OnInit, AfterViewInit {
   // TODO define naming conventions for columns
   // TODO define naming conventions for data sources
-  // TODO 
-
-  // TODO add user
-  displayedColumns: string[] = ['status', 'commission', 'commissionNumber', 'creationDate', 'deliveryDate', 'isStrictDeliveryDate', 'companyName'];  
-  dataSource = new MatTableDataSource<OrderDetail>();
-  productColumns: string[] = ['name', 'articleNumber', 'color', 'size', 'amount'];
-  productDataSource = new MatTableDataSource<Product>();
-  selectedOrder: OrderDetail | null = null; 
+  // TODO make status editable for admins
+  // TODO display correct status OrderStatus.Display[]
+  displayedColumns: string[] = ['user', 'commission', 'commissionNumber', 'deliveryDate', 'companyName', 'status'];  
+  dataSource = new MatTableDataSource<Order>();
   loading = false;
+
+  orderStatusOptions = Object.values(OrderStatus).filter(v => typeof v === 'string') as OrderStatus[];
+
+  OrderStatus = OrderStatus;
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort; 
 
   columnLabels: { [key: string]: string } = {
-    status: 'Status',
+    user: 'Username',
     commission: 'Kommission',
     commissionNumber: 'Bestellnummer',
-    creationDate: 'Erstellungsdatum',
     deliveryDate: 'Lieferdatum',
-    isStrictDeliveryDate: 'Fix',
-    companyName: 'Firma'
+    companyName: 'Firma',
+    status: 'Status'
   };
+
+  orderForm: FormGroup;
 
   constructor(
     private orderService: OrderService,
-    private productService: ProductService
-  ) {}
+    private fb: FormBuilder,
+    private router: Router
+  ) {
+    this.orderForm = this.fb.group({
+      status: [[OrderStatus.OPEN]]
+    });
+  }
 
   ngOnInit() {
-    // TODO include status dropdown "OPEN", "PROCESSING", "IN_DELIVERY", all
-    this.loadOrders("OPEN");
+    console.log(this.orderForm.get('status')?.value);
+    this.orderForm.get('status')?.valueChanges.subscribe((status) => {
+
+      if (status.length === 0) {
+        this.orderForm.patchValue({ status: this.orderStatusOptions });
+      } else {
+        this.loadOrders();
+      }
+    });
+    this.loadOrders();
+    console.log(this.orderStatusOptions);
+
   }
 
   ngAfterViewInit() {
     this.dataSource.sort = this.sort;
   }
 
-  // TODO redirect to new page for order details
-  loadOrders(status?: string) {
-    this.orderService.getOrdersByStatus(status).subscribe({
+  loadOrders() {
+    const hasAll = this.orderForm.get('selectAll')?.value;
+    const statusFilter = hasAll ? undefined : this.orderForm.get('status')?.value;
+    this.loading = true;   
+    
+    this.orderService.getOrdersByStatus(statusFilter).subscribe({
       next: (data) => {
         console.log(data);
         this.dataSource.data = data;
-        this.selectedOrder = data[0];
-        if (this.selectedOrder) {
-          this.loadProducts(this.selectedOrder.id);
-        }
         this.loading = false;
       },
       error: () => {
@@ -88,24 +109,11 @@ export class OrderComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onOrderSelect(order: OrderDetail) {
-    console.log("selected");
-    console.log(order);
-    this.selectedOrder = this.selectedOrder === order ? null : order;
-    if (this.selectedOrder) {
-      this.loadProducts(this.selectedOrder.id);
-  }
+  onOrderSelect(order: Order) {
+    this.router.navigate(['/orders', order.id]);
   }
 
-  loadProducts(orderId: number) {
-    this.productService.getProductsByOrderId(orderId).subscribe({
-      next: (data) => {
-        console.log(data);
-        this.productDataSource.data = data;
-      },
-      error: () => {
-        console.error('Error fetching products');
-      },
-    });
+  navigateToCreateOrder() {
+    this.router.navigate(['/create-order']);
   }
 }

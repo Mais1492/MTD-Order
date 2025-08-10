@@ -1,6 +1,5 @@
 package com.mtd.mtd_order.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.mtd.mtd_order.enums.OrderStatus;
 import jakarta.persistence.*;
 
@@ -29,7 +28,7 @@ public class MtdOrder {
     // gewünscht - optional
     private LocalDateTime deliveryDate;
 
-    private Boolean isStrictDeliveryDate;
+    private Boolean strictDeliveryDate;
 
     @OneToMany(mappedBy = "order")
     private List<Product> products;
@@ -37,9 +36,14 @@ public class MtdOrder {
     @OneToMany(mappedBy = "order")
     private List<Detail> details;
 
+    // TODO remove
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "company_id")
     private Company company;
+
+    //@ManyToOne(fetch = FetchType.EAGER)
+    //@JoinColumn(name = "company_id")
+    //private MtdUser user;
 
     public Long getId() {
         return id;
@@ -89,12 +93,12 @@ public class MtdOrder {
         this.deliveryDate = deliveryDate;
     }
 
-    public Boolean getStrictDeliveryDate() {
-        return isStrictDeliveryDate;
+    public Boolean isStrictDeliveryDate() {
+        return strictDeliveryDate;
     }
 
     public void setStrictDeliveryDate(Boolean strictDeliveryDate) {
-        isStrictDeliveryDate = strictDeliveryDate;
+        this.strictDeliveryDate = strictDeliveryDate;
     }
 
     public Company getCompany() {

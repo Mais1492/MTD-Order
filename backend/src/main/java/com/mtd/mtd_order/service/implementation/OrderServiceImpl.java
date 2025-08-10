@@ -9,6 +9,7 @@ import com.mtd.mtd_order.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -36,13 +37,21 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<MtdOrder> getAllByStatus(OrderStatus status) {
-        return orderRepository.findAllByStatus(status);
+    public List<MtdOrder> getAllByStatus(Collection<OrderStatus> status) {
+        if (status == null) {
+            return orderRepository.findAll();
+        } else {
+            return orderRepository.findAllByStatusIn(status);
+        }
     }
 
     @Override
-    public List<MtdOrder> getAllByCompanyIdAndStatus(Long companyId, OrderStatus status) {
-        return orderRepository.findAllByCompanyIdAndStatus(companyId, status);
+    public List<MtdOrder> getAllByCompanyIdAndStatus(Long companyId, Collection<OrderStatus> status) {
+        if (status == null) {
+            return orderRepository.findAllByCompanyId(companyId);
+        } else {
+            return orderRepository.findAllByCompanyIdAndStatusIn(companyId, status);
+        }
     }
 
 }

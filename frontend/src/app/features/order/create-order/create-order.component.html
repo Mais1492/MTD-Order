@@ -1,0 +1,114 @@
+<div class="order-dialog-container">
+  <mat-card class="order-card mat-card-spacing">
+    <mat-card-title>Neue Bestellung</mat-card-title>
+
+    <form [formGroup]="orderForm" (ngSubmit)="submitOrder()">
+
+      <!-- Order Fields -->
+      <div class="form-group">
+        <label for="commission">Kommission</label>
+        <input id="commission" formControlName="commission" class="form-control" />
+      </div>
+
+      <div class="form-group">
+        <label for="deliveryDate">Lieferdatum</label>
+        <input id="deliveryDate" formControlName="deliveryDate" type="date" class="form-control" />
+        <div>
+          <label for="strictDeliveryDate">verbindlich</label>
+          <input id="strictDeliveryDate" formControlName="strictDeliveryDate" type="checkbox" />
+        </div>
+      </div>
+
+      <div formArrayName="products">
+        <div *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
+          <mat-card class="mat-card-spacing">
+            <mat-card-title>Artikel {{ i + 1 }}</mat-card-title>
+
+            <!-- Flex container for the product fields -->
+            <div class="product-fields">
+              <mat-form-field appearance="fill">
+                <mat-label>Artikelbezeichnung</mat-label>
+                <input matInput formControlName="name" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Artikelnummer</mat-label>
+                <input matInput formControlName="articleNumber" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Farbe</mat-label>
+                <input matInput formControlName="color" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Größen</mat-label>
+                <input matInput formControlName="size" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Gesamtmenge</mat-label>
+                <input matInput formControlName="amount" type="number" />
+              </mat-form-field>
+            </div>
+
+            <button mat-button type="button" (click)="removeProduct(i)">Artikel Entfernen</button>
+          </mat-card>
+        </div>
+      </div>
+      <button mat-button type="button" (click)="addProduct()">Artikel Hinzufügen</button>
+
+      <!-- Details FormArray -->
+      <div formArrayName="details">
+        <div *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
+          <mat-card class="mat-card-spacing">
+            <mat-card-title>Druck {{ i + 1 }}</mat-card-title>
+
+
+            <div class="product-fields">
+              <mat-form-field appearance="fill">
+                <mat-label>Position</mat-label>
+                <mat-select formControlName="position">
+                  <mat-option *ngFor="let pos of positions" [value]="pos">
+                    {{ pos }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Druckfarbe(n)</mat-label>
+                <input matInput formControlName="color" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill">
+                <mat-label>Kommentar</mat-label>
+                <input matInput formControlName="comment" />
+              </mat-form-field>
+
+            </div>
+
+            <!-- For referenceImage and proof, you might use file inputs or text inputs as placeholders -->
+            <div class="file-input-wrapper">
+              <mat-label>Druckdatei</mat-label>
+              <input type="file" formControlName="referenceImage"
+                (change)="onFileChange($event, i, 'referenceImage')" />
+            </div>
+
+            <div class="file-input-wrapper">
+
+              <mat-label>Abzug</mat-label>
+              <input type="file" formControlName="proof" (change)="onFileChange($event, i, 'proof')" />
+            </div>
+            <button mat-button color="warn" (click)="removeDetail(i)">Druck Entfernen</button>
+
+          </mat-card>
+        </div>
+
+      </div>
+      <button mat-button (click)="addDetail()">Druck Hinzufügen</button>
+
+      <button mat-raised-button type="submit" [disabled]="orderForm.invalid">Bestellung Aufgeben</button>
+      <button mat-button type="button" (click)="cancel()">Abbrechen</button>
+    </form>
+  </mat-card>
+</div>

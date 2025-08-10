@@ -58,7 +58,7 @@ export class LoginComponent {
     this.loginService.login(this.f['username'].value, this.f['password'].value).subscribe({
       next: (data) => {
         this.authService.saveToken(data.token),
-        this.router.navigate(['/order']);
+        this.router.navigate(['/orders']);
       },
       error: (error) => {
         this.snackBar.open('Login failed, please try again', 'Close', { duration: 3000 });

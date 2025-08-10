@@ -1,0 +1,95 @@
+<mat-card *ngIf="order$ | async as orderDetail" class="mat-card-spacing">
+  <!-- Order Information Section -->
+  <mat-card-title>Bestelldetails</mat-card-title>
+  <mat-card-content>
+    <div>
+      <!-- change to username -->
+      <p><strong>Username:</strong> {{ orderDetail.order.companyName }}</p>
+      <p><strong>Bestellnummer:</strong> {{ orderDetail.order.commissionNumber }}</p>
+      <p><strong>Erstellungsdatum:</strong> {{ orderDetail.order.creationDate | date }}</p>
+      <p><strong>Lieferdatum:</strong> {{ orderDetail.order.deliveryDate | date }}</p>
+      <p><strong>Ware kommt von:</strong> {{ orderDetail.order.companyName }}</p>
+    </div>
+  </mat-card-content>
+
+  <!-- Products Section -->
+  <mat-card *ngIf="orderDetail.products.length > 0" class="mat-card-spacing">
+    <mat-card-title>Artikel</mat-card-title>
+    <mat-table [dataSource]="orderDetail.products">
+      <!-- Product Name Column -->
+      <ng-container matColumnDef="name">
+        <mat-header-cell *matHeaderCellDef>{{ columnLabels['name'] }}</mat-header-cell>
+        <mat-cell *matCellDef="let product">{{ product.name }}</mat-cell>
+      </ng-container>
+
+      <!-- Product Article Number Column -->
+      <ng-container matColumnDef="articleNumber">
+        <mat-header-cell *matHeaderCellDef>{{ columnLabels['articleNumber'] }}</mat-header-cell>
+        <mat-cell *matCellDef="let product">{{ product.articleNumber }}</mat-cell>
+      </ng-container>
+
+      <!-- Product Color Column -->
+      <ng-container matColumnDef="color">
+        <mat-header-cell *matHeaderCellDef>{{ columnLabels['color'] }}</mat-header-cell>
+        <mat-cell *matCellDef="let product">{{ product.color }}</mat-cell>
+      </ng-container>
+
+      <!-- Product Size Column -->
+      <ng-container matColumnDef="size">
+        <mat-header-cell *matHeaderCellDef>{{ columnLabels['size'] }}</mat-header-cell>
+        <mat-cell *matCellDef="let product">{{ product.size }}</mat-cell>
+      </ng-container>
+
+      <!-- Product Amount Column -->
+      <ng-container matColumnDef="amount">
+        <mat-header-cell *matHeaderCellDef>{{ columnLabels['amount'] }}</mat-header-cell>
+        <mat-cell *matCellDef="let product">{{ product.amount }}</mat-cell>
+      </ng-container>
+
+      <!-- Header and Row Definitions -->
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns"></mat-row>
+    </mat-table>
+  </mat-card>
+
+  <!-- Details Section -->
+  <mat-card class="mat-card-spacing">
+    <mat-card-content>
+      <div *ngFor="let detail of orderDetail.details; let i = index">
+        <mat-card class="mat-card-spacing">
+          <mat-card-title>Druck {{ i + 1 }}</mat-card-title>
+          <mat-card-content>
+            <div class="detail-fields">
+              <p><strong>Druckposition:</strong> {{ detail.position }}</p>
+              <p><strong>Druckfarbe(n):</strong> {{ detail.color }}</p>
+              <p><strong>Kommentar:</strong> {{ detail.comment }}</p>
+            </div>
+          <!-- Download buttons if files exist (or placeholders) -->
+          <button mat-button *ngIf="detail.referenceImage"
+            (click)="downloadFile(detail.referenceImage, 'reference_image_detail_' + detail.id + '.png')">
+            Download Druckdatei
+          </button>
+          <button mat-button *ngIf="detail.proof"
+            (click)="downloadFile(detail.proof, 'proof_detail_' + detail.id + '.png')">
+            Download Abzug
+          </button>
+          <!-- You might choose to display a disabled or alternative message if no file is present -->
+          <button mat-button *ngIf="!detail.referenceImage" disabled>
+            Kein Abzug
+          </button>
+          <button mat-button *ngIf="!detail.proof" disabled>
+            Keine Druckdatei
+          </button>
+    </mat-card-content>
+  </mat-card>
+  </div>
+  </mat-card-content>
+  <button mat-button (click)="goBack()">Zurück</button>
+</mat-card>
+
+<!-- Loading Spinner (optional) -->
+<mat-card *ngIf="loading" class="mat-card-spacing">
+  <mat-card-title>Loading Products..</mat-card-title>
+  <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
+</mat-card>
+</mat-card>

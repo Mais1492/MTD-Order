@@ -13,7 +13,7 @@ export class ProductService {
   constructor(private http: HttpClient) { }
 
 
-  
+  // TODO use this
   getProductsByOrderId(orderId: number): Observable<Product[]> {
     return this.http.get<Product[]>(`${this.apiUrl}/order/${orderId}`);
   }
