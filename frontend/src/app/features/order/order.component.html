@@ -64,6 +64,14 @@
       </mat-cell>
     </ng-container>
 
+    <!-- Origin Column -->
+    <ng-container matColumnDef="origin">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['origin'] }}</mat-header-cell>
+      <mat-cell *matCellDef="let order">
+        {{ order.origin }}
+      </mat-cell>
+    </ng-container>
+
     <!-- Status Column -->
     <ng-container matColumnDef="status">
       <mat-header-cell *matHeaderCellDef mat-sort-header>{{ columnLabels['status'] }}</mat-header-cell>

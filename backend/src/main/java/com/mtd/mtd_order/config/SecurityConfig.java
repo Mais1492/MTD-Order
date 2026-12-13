@@ -45,7 +45,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/order/**").hasRole("USER")
+                        .requestMatchers("/api/orders/**", "/api/products/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/h2-console/**").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -71,6 +71,8 @@ public class SecurityConfig {
         config.addAllowedMethod("PUT");
         config.addAllowedMethod("DELETE");
         config.addAllowedHeader("*");
+        // Lets the frontend read the original filename of downloaded files.
+        config.addExposedHeader("Content-Disposition");
         config.setAllowCredentials(true);
         source.registerCorsConfiguration("/api/**", config);
         return source;

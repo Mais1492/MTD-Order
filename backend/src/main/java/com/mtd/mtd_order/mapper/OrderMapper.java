@@ -1,6 +1,5 @@
 package com.mtd.mtd_order.mapper;
 
-import com.mtd.mtd_order.dto.mtdOrder.OrderCreateDTO;
 import com.mtd.mtd_order.dto.mtdOrder.OrderDTO;
 import com.mtd.mtd_order.dto.mtdOrder.OrderDetailDTO;
 import com.mtd.mtd_order.model.MtdOrder;
@@ -9,12 +8,12 @@ import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+// "uses" makes MapStruct delegate to DetailMapper (which computes hasReferenceImage/hasProof)
+// instead of generating its own detail mapping that always reports false.
+@Mapper(componentModel = "spring", uses = {DetailMapper.class, ProductMapper.class})
 public interface OrderMapper {
 
-    // TODO change to company.user.name
     @Mapping(target = "companyName", source = "company.name")
-    @Mapping(target = "strictDeliveryDate", source = "strictDeliveryDate")
     OrderDTO toDTO(MtdOrder order);
 
     @Mapping(target = "order", source = "order") // Map MtdOrder to OrderDTO
@@ -22,5 +21,4 @@ public interface OrderMapper {
     @Mapping(target = "details", source = "order.details")
     OrderDetailDTO toDetailDTO(MtdOrder order);
 
-    MtdOrder toOrder(OrderCreateDTO createDTO);
 }

@@ -40,7 +40,7 @@ export class OrderComponent implements OnInit, AfterViewInit {
   // TODO define naming conventions for data sources
   // TODO make status editable for admins
   // TODO display correct status OrderStatus.Display[]
-  displayedColumns: string[] = ['user', 'commission', 'commissionNumber', 'deliveryDate', 'companyName', 'status'];  
+  displayedColumns: string[] = ['user', 'commission', 'commissionNumber', 'deliveryDate', 'companyName', 'origin', 'status'];  
   dataSource = new MatTableDataSource<Order>();
   loading = false;
 
@@ -57,6 +57,7 @@ export class OrderComponent implements OnInit, AfterViewInit {
     commissionNumber: 'Bestellnummer',
     deliveryDate: 'Lieferdatum',
     companyName: 'Firma',
+    origin: 'Ware kommt von',
     status: 'Status'
   };
 

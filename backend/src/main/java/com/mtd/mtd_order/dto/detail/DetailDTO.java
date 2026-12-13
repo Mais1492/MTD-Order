@@ -11,5 +11,9 @@ import java.util.List;
 public record DetailDTO(Long id,
                         String position,
                         String comment,
-                        String color) {
+                        String color,
+                        boolean hasReferenceImage,
+                        String referenceImageFilename,
+                        boolean hasProof,
+                        String proofFilename) {
 }

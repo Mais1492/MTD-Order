@@ -11,6 +11,11 @@
       </div>
 
       <div class="form-group">
+        <label for="origin">Ware kommt von</label>
+        <input id="origin" formControlName="origin" class="form-control" />
+      </div>
+
+      <div class="form-group">
         <label for="deliveryDate">Lieferdatum</label>
         <input id="deliveryDate" formControlName="deliveryDate" type="date" class="form-control" />
         <div>
@@ -58,6 +63,15 @@
       </div>
       <button mat-button type="button" (click)="addProduct()">Artikel Hinzufügen</button>
 
+      <!-- Position guide: explains which number corresponds to which print position on the item -->
+      <mat-card class="mat-card-spacing position-guide">
+        <mat-card-title>Druckpositionen</mat-card-title>
+        <img [src]="positionGuideImage" alt="Übersicht der Druckpositionen 1 bis 8 (Platzhalter)" />
+        <p class="position-guide-caption">
+          Wählen Sie bei jedem Druck die passende Positionsnummer. Für alles andere „Eigene Position“ wählen und im Kommentar beschreiben.
+        </p>
+      </mat-card>
+
       <!-- Details FormArray -->
       <div formArrayName="details">
         <div *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
@@ -87,27 +101,30 @@
 
             </div>
 
-            <!-- For referenceImage and proof, you might use file inputs or text inputs as placeholders -->
+            <!-- Files are kept as File objects and sent as multipart parts on submit -->
             <div class="file-input-wrapper">
               <mat-label>Druckdatei</mat-label>
-              <input type="file" formControlName="referenceImage"
+              <input type="file" [accept]="acceptedFileTypes"
                 (change)="onFileChange($event, i, 'referenceImage')" />
             </div>
 
             <div class="file-input-wrapper">
-
               <mat-label>Abzug</mat-label>
-              <input type="file" formControlName="proof" (change)="onFileChange($event, i, 'proof')" />
+              <input type="file" [accept]="acceptedFileTypes" (change)="onFileChange($event, i, 'proof')" />
             </div>
-            <button mat-button color="warn" (click)="removeDetail(i)">Druck Entfernen</button>
+            <button mat-button type="button" color="warn" (click)="removeDetail(i)">Druck Entfernen</button>
 
           </mat-card>
         </div>
 
       </div>
-      <button mat-button (click)="addDetail()">Druck Hinzufügen</button>
+      <button mat-button type="button" (click)="addDetail()">Druck Hinzufügen</button>
 
-      <button mat-raised-button type="submit" [disabled]="orderForm.invalid">Bestellung Aufgeben</button>
+      <p *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+
+      <button mat-raised-button type="submit" [disabled]="orderForm.invalid || submitting">
+        {{ submitting ? 'Wird gesendet …' : 'Bestellung Aufgeben' }}
+      </button>
       <button mat-button type="button" (click)="cancel()">Abbrechen</button>
     </form>
   </mat-card>

@@ -9,8 +9,8 @@ import java.time.LocalDateTime;
 public record OrderDTO(Long id,
                        String status,
                        String commission,
-                       Integer commissionNumber,
-                       // TODO split into list and detail
+                       String commissionNumber,
+                       String origin,
                        LocalDateTime creationDate,
                        LocalDate deliveryDate,
                        Boolean strictDeliveryDate,

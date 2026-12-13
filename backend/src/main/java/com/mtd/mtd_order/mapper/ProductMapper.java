@@ -1,6 +1,7 @@
 package com.mtd.mtd_order.mapper;
 
 import com.mtd.mtd_order.dto.product.ProductDTO;
+import com.mtd.mtd_order.dto.product.ProductCreateDTO;
 import com.mtd.mtd_order.model.Product;
 import org.mapstruct.Mapper;
 
@@ -8,5 +9,7 @@ import org.mapstruct.Mapper;
 public interface ProductMapper {
 
     ProductDTO toDTO(Product product);
+
+    Product toEntity(ProductCreateDTO product);
 
 }

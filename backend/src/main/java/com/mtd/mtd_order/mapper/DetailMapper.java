@@ -1,18 +1,17 @@
 package com.mtd.mtd_order.mapper;
 
 import com.mtd.mtd_order.dto.detail.DetailDTO;
-import com.mtd.mtd_order.dto.mtdOrder.OrderCreateDTO;
-import com.mtd.mtd_order.dto.mtdOrder.OrderDTO;
-import com.mtd.mtd_order.dto.mtdOrder.OrderDetailDTO;
+import com.mtd.mtd_order.dto.detail.DetailCreateDTO;
 import com.mtd.mtd_order.model.Detail;
-import com.mtd.mtd_order.model.MtdOrder;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface DetailMapper {
 
+    @Mapping(target = "hasReferenceImage", expression = "java(detail.getReferenceImage() != null && detail.getReferenceImage().length > 0)")
+    @Mapping(target = "hasProof", expression = "java(detail.getProof() != null && detail.getProof().length > 0)")
     DetailDTO toDTO(Detail detail);
 
-    Detail toDetail(DetailDTO DTO);
+    Detail toEntity(DetailCreateDTO detail);
 }

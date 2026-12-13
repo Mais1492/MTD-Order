@@ -11,25 +11,12 @@ export class MapperService {
 
   // This function will map the FormGroup to OrderCreate
   mapToOrderCreateDTO(formGroup: FormGroup): OrderCreate {
-    // Extract the order data from the form group
-    const orderFormValue = formGroup.get('order')?.value;
-    
-    const orderDTO = {
-      id: 0,  // Assume it's a new order
-      status: orderFormValue.status,
-      commission: orderFormValue.commission,
-      commissionNumber: orderFormValue.commissionNumber,
-      creationDate: orderFormValue.creationDate,
-      deliveryDate: orderFormValue.deliveryDate,
-      isStrictDeliveryDate: orderFormValue.isStrictDeliveryDate,
-      companyName: orderFormValue.companyName,
-    };
+    const formValue = formGroup.getRawValue();
 
     // Extract the products array from the form group
-    const productsFormValue = formGroup.get('products')?.value;
+    const productsFormValue = formValue.products;
 
     const productsDTO = productsFormValue.map((product: any) => ({
-      id: 0,  // Assume it's a new product
       name: product.name,
       articleNumber: product.articleNumber,
       color: product.color,
@@ -37,7 +24,19 @@ export class MapperService {
       amount: product.amount,
     }));
 
-    // Return the OrderCreateDTO
-    return { order: orderDTO, products: productsDTO };
+    const detailsDTO = (formValue.details ?? []).map((detail: any) => ({
+      position: detail.position,
+      comment: detail.comment || null,
+      color: detail.color || null,
+    }));
+
+    return {
+      commission: formValue.commission,
+      origin: formValue.origin,
+      deliveryDate: formValue.deliveryDate,
+      strictDeliveryDate: formValue.strictDeliveryDate,
+      products: productsDTO,
+      details: detailsDTO,
+    };
   }
 }

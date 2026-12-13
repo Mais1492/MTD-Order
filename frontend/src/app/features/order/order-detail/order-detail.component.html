@@ -6,9 +6,13 @@
       <!-- change to username -->
       <p><strong>Username:</strong> {{ orderDetail.order.companyName }}</p>
       <p><strong>Bestellnummer:</strong> {{ orderDetail.order.commissionNumber }}</p>
+      <p><strong>Kommission:</strong> {{ orderDetail.order.commission }}</p>
       <p><strong>Erstellungsdatum:</strong> {{ orderDetail.order.creationDate | date }}</p>
-      <p><strong>Lieferdatum:</strong> {{ orderDetail.order.deliveryDate | date }}</p>
-      <p><strong>Ware kommt von:</strong> {{ orderDetail.order.companyName }}</p>
+      <p>
+        <strong>Lieferdatum:</strong> {{ orderDetail.order.deliveryDate | date }}
+        <span *ngIf="orderDetail.order.strictDeliveryDate">(verbindlich)</span>
+      </p>
+      <p><strong>Ware kommt von:</strong> {{ orderDetail.order.origin }}</p>
     </div>
   </mat-card-content>
 
@@ -53,43 +57,45 @@
   </mat-card>
 
   <!-- Details Section -->
-  <mat-card class="mat-card-spacing">
+  <mat-card *ngIf="orderDetail.details.length > 0" class="mat-card-spacing">
     <mat-card-content>
-      <div *ngFor="let detail of orderDetail.details; let i = index">
-        <mat-card class="mat-card-spacing">
-          <mat-card-title>Druck {{ i + 1 }}</mat-card-title>
-          <mat-card-content>
-            <div class="detail-fields">
-              <p><strong>Druckposition:</strong> {{ detail.position }}</p>
-              <p><strong>Druckfarbe(n):</strong> {{ detail.color }}</p>
-              <p><strong>Kommentar:</strong> {{ detail.comment }}</p>
-            </div>
-          <!-- Download buttons if files exist (or placeholders) -->
-          <button mat-button *ngIf="detail.referenceImage"
-            (click)="downloadFile(detail.referenceImage, 'reference_image_detail_' + detail.id + '.png')">
-            Download Druckdatei
+      <p *ngIf="downloadError" class="error-message" role="alert">{{ downloadError }}</p>
+
+      <mat-card *ngFor="let detail of orderDetail.details; let i = index" class="mat-card-spacing">
+        <mat-card-title>Druck {{ i + 1 }}</mat-card-title>
+        <mat-card-content>
+          <div class="detail-fields">
+            <p><strong>Druckposition:</strong> {{ detail.position }}</p>
+            <p><strong>Druckfarbe(n):</strong> {{ detail.color }}</p>
+            <p><strong>Kommentar:</strong> {{ detail.comment }}</p>
+          </div>
+
+          <!-- Files are fetched from the backend on demand -->
+          <button mat-button type="button" *ngIf="detail.hasReferenceImage"
+            (click)="downloadFile(detail, 'reference-image')">
+            Download Druckdatei<span *ngIf="detail.referenceImageFilename"> ({{ detail.referenceImageFilename }})</span>
           </button>
-          <button mat-button *ngIf="detail.proof"
-            (click)="downloadFile(detail.proof, 'proof_detail_' + detail.id + '.png')">
-            Download Abzug
-          </button>
-          <!-- You might choose to display a disabled or alternative message if no file is present -->
-          <button mat-button *ngIf="!detail.referenceImage" disabled>
-            Kein Abzug
-          </button>
-          <button mat-button *ngIf="!detail.proof" disabled>
+          <button mat-button type="button" *ngIf="!detail.hasReferenceImage" disabled>
             Keine Druckdatei
           </button>
+
+          <button mat-button type="button" *ngIf="detail.hasProof"
+            (click)="downloadFile(detail, 'proof')">
+            Download Abzug<span *ngIf="detail.proofFilename"> ({{ detail.proofFilename }})</span>
+          </button>
+          <button mat-button type="button" *ngIf="!detail.hasProof" disabled>
+            Kein Abzug
+          </button>
+        </mat-card-content>
+      </mat-card>
     </mat-card-content>
   </mat-card>
-  </div>
-  </mat-card-content>
-  <button mat-button (click)="goBack()">Zurück</button>
+
+  <button mat-button type="button" (click)="goBack()">Zurück</button>
 </mat-card>
 
-<!-- Loading Spinner (optional) -->
+<!-- Loading Spinner -->
 <mat-card *ngIf="loading" class="mat-card-spacing">
   <mat-card-title>Loading Products..</mat-card-title>
   <mat-progress-spinner mode="indeterminate" diameter="50"></mat-progress-spinner>
-</mat-card>
 </mat-card>

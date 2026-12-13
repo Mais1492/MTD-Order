@@ -16,6 +16,20 @@ public class Company implements Serializable {
     @Column(unique = true, nullable = false)
     private String name;
 
+    /**
+     * Short, unique company code used as the prefix of commission numbers,
+     * e.g. "TS" produces TS-0001, TS-0002, ...
+     */
+    @Column(unique = true, nullable = false, length = 10)
+    private String shorthand;
+
+    /**
+     * The last order sequence issued for this company.  The value is advanced
+     * under a database lock when an order is created.
+     */
+    @Column(nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private long commissionSequence;
+
     @OneToMany(mappedBy = "company")
     private List<MtdUser> users;
 
@@ -36,6 +50,22 @@ public class Company implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getShorthand() {
+        return shorthand;
+    }
+
+    public void setShorthand(String shorthand) {
+        this.shorthand = shorthand == null ? null : shorthand.trim().toUpperCase();
+    }
+
+    public long getCommissionSequence() {
+        return commissionSequence;
+    }
+
+    public void setCommissionSequence(long commissionSequence) {
+        this.commissionSequence = commissionSequence;
     }
 
     public List<MtdUser> getUsers() {

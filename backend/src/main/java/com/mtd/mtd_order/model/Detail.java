@@ -6,7 +6,8 @@ import jakarta.persistence.*;
 public class Detail {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @SequenceGenerator(name = "detailIdGenerator", sequenceName = "detail_seq", initialValue = 10000, allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "detailIdGenerator")
     private Long id;
 
     // 1-8 & "Eigene Position"
@@ -15,13 +16,19 @@ public class Detail {
     // optional Druckfarbe
     private String color;
 
-    // list?
     @Lob
-    private String referenceImage;
+    private byte[] referenceImage;
 
-    // list?
+    private String referenceImageFilename;
+
+    private String referenceImageContentType;
+
     @Lob
-    private String proof;
+    private byte[] proof;
+
+    private String proofFilename;
+
+    private String proofContentType;
 
     @ManyToOne
     @JoinColumn(name = "order_id")
@@ -59,20 +66,52 @@ public class Detail {
         this.color = color;
     }
 
-    public String getReferenceImage() {
+    public byte[] getReferenceImage() {
         return referenceImage;
     }
 
-    public void setReferenceImage(String referenceImage) {
+    public void setReferenceImage(byte[] referenceImage) {
         this.referenceImage = referenceImage;
     }
 
-    public String getProof() {
+    public byte[] getProof() {
         return proof;
     }
 
-    public void setProof(String proof) {
+    public void setProof(byte[] proof) {
         this.proof = proof;
+    }
+
+    public String getReferenceImageFilename() {
+        return referenceImageFilename;
+    }
+
+    public void setReferenceImageFilename(String referenceImageFilename) {
+        this.referenceImageFilename = referenceImageFilename;
+    }
+
+    public String getReferenceImageContentType() {
+        return referenceImageContentType;
+    }
+
+    public void setReferenceImageContentType(String referenceImageContentType) {
+        this.referenceImageContentType = referenceImageContentType;
+    }
+
+    public String getProofFilename() {
+        return proofFilename;
+    }
+
+    public void setProofFilename(String proofFilename) {
+        this.proofFilename = proofFilename;
+    }
+
+    public String getProofContentType() {
+        return proofContentType;
+    }
+
+    public void setProofContentType(String proofContentType) {
+        this.proofContentType = proofContentType;
     }
 
     public MtdOrder getOrder() {

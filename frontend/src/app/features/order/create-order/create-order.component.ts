@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -10,44 +11,55 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
+import { OrderCreate } from '../../../models/order-create.model';
+import { DetailFiles } from '../../../models/detail.model';
 
+/** Must match spring.servlet.multipart.max-file-size in the backend. */
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
 @Component({
   selector: 'app-create-order',
   templateUrl: './create-order.component.html',
   styleUrls: ['./create-order.component.scss'],
   imports: [
-    CommonModule, 
-    MatButtonModule, 
-    MatCardModule, 
+    CommonModule,
+    MatButtonModule,
+    MatCardModule,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatOptionModule,
     MatSelectModule,
     ReactiveFormsModule
-  ] 
+  ]
 })
 export class CreateOrderComponent {
   orderForm: FormGroup;
+  submitting = false;
+  errorMessage: string | null = null;
 
   positions: string[] = [];
+
+  /**
+   * Placeholder that will later show which number belongs to which print position.
+   * Replace the file (or this path) once the final graphic is available.
+   */
+  readonly positionGuideImage = 'assets/images/position-guide-placeholder.svg';
+
+  /** File types accepted for print files and proofs. */
+  readonly acceptedFileTypes = 'image/*,.pdf,.ai,.eps,.svg';
 
   constructor(
     private fb: FormBuilder,
     private orderService: OrderService,
     private router: Router,
   ) {
-    // TODO add default status in mapper +
-    // TODO add creation date, commission number and company name in backend,   
+    // Status, company, creation date and commission number are set by the backend.
     this.orderForm = this.fb.group({
-      //status: [{ value:OrderStatus.OPEN, disabled: true}],
       commission: ['', Validators.required],
-      //commissionNumber: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
-      //creationDate: ['', Validators.required],
+      origin: ['', Validators.required],
       deliveryDate: ['', Validators.required],
       strictDeliveryDate: [false],
-      //companyName: ['', Validators.required],
       products: this.fb.array([this.createProduct()]),
       details: this.fb.array([this.createDetail()]),
     });
@@ -66,45 +78,41 @@ export class CreateOrderComponent {
     return this.orderForm.get('details') as FormArray;
   }
 
-    // Create a new product FormGroup
-    createProduct(): FormGroup {
-      return this.fb.group({
-        name: ['', Validators.required],
-        articleNumber: ['', Validators.required],
-        color: ['', Validators.required],
-        size: ['', Validators.required],
-        amount: ['', [Validators.required, Validators.pattern(/^\d+$/)]]
-      });
-    }
-  
-    // Add a new product field to the form
-    addProduct() {
-      this.products.push(this.createProduct());
-    }
-  
-    // Remove a product field from the form
-    removeProduct(index: number) {
-      if (this.products.length > 1) {
-        this.products.removeAt(index);
-      }
-    }
-
-    /** Create a new detail FormGroup */
-  createDetail(): FormGroup {
+  // Create a new product FormGroup
+  createProduct(): FormGroup {
     return this.fb.group({
-      // Position is required (assuming a numeric value)
-      position: ['', Validators.required],
-      comment: [''],
-      // Optional color (string)
-      color: [''],
-      // For demonstration, we'll treat referenceImage and proof as strings.
-      // In a real-world scenario, they might be file inputs handled differently.
-      referenceImage: [''],
-      proof: ['']
+      name: ['', Validators.required],
+      articleNumber: ['', Validators.required],
+      color: ['', Validators.required],
+      size: ['', Validators.required],
+      amount: ['', [Validators.required, Validators.pattern(/^\d+$/)]]
     });
   }
-  
-    /** Add a new detail field to the form */
+
+  // Add a new product field to the form
+  addProduct() {
+    this.products.push(this.createProduct());
+  }
+
+  // Remove a product field from the form
+  removeProduct(index: number) {
+    if (this.products.length > 1) {
+      this.products.removeAt(index);
+    }
+  }
+
+  /** Create a new detail FormGroup. The selected File objects are kept in the form until submit. */
+  createDetail(): FormGroup {
+    return this.fb.group({
+      position: ['', Validators.required],
+      comment: [''],
+      color: [''],
+      referenceImage: [null as File | null],
+      proof: [null as File | null]
+    });
+  }
+
+  /** Add a new detail field to the form */
   addDetail(): void {
     this.details.push(this.createDetail());
   }
@@ -116,42 +124,61 @@ export class CreateOrderComponent {
     }
   }
 
-  onFileChange(event: Event, index: number, controlName: string): void {
+  onFileChange(event: Event, index: number, controlName: 'referenceImage' | 'proof'): void {
     const input = event.target as HTMLInputElement;
-    if (input && input.files && input.files.length > 0) {
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = () => {
-        // reader.result should contain the Base64 string once the file is read
-        const base64String = reader.result as string;
-        // Update the corresponding control in the details FormArray.
-        // We're using the "index" to select the appropriate FormGroup.
-        this.details.at(index).patchValue({
-          [controlName]: base64String
-        });
-      };
-      // Read the file as a data URL (Base64)
-      reader.readAsDataURL(file);
+    const file = input.files?.[0] ?? null;
+
+    if (file && file.size > MAX_FILE_SIZE_BYTES) {
+      this.errorMessage = `Die Datei "${file.name}" ist zu groß (max. 10 MB).`;
+      input.value = '';
+      this.details.at(index).patchValue({ [controlName]: null });
+      return;
     }
+
+    this.errorMessage = null;
+    this.details.at(index).patchValue({ [controlName]: file });
   }
 
-  /** Submit the form data */
+  /** Submit the form data as multipart/form-data so the files reach the backend. */
   submitOrder(): void {
-    if (this.orderForm.valid) {
-      const orderData = this.orderForm.value;
-      // Call your order service to save the order
-      this.orderService.createOrder(orderData).subscribe({
-        next: (newOrder) => {
-          // After creating the order, navigate to the order detail page
-          this.router.navigate(['/orders', newOrder.order.id]);
-        },
-        error: (err) => {
-          console.error('Error creating order:', err);
-        }
-      });
-    } else {
-      console.error('Form is not valid!');
+    if (this.orderForm.invalid || this.submitting) {
+      this.orderForm.markAllAsTouched();
+      return;
     }
+
+    const formValue = this.orderForm.getRawValue();
+    const orderData: OrderCreate = {
+      commission: formValue.commission,
+      origin: formValue.origin,
+      deliveryDate: formValue.deliveryDate,
+      strictDeliveryDate: formValue.strictDeliveryDate,
+      products: formValue.products,
+      details: formValue.details.map((detail: any) => ({
+        position: detail.position,
+        comment: detail.comment || null,
+        color: detail.color || null,
+      })),
+    };
+    const files: DetailFiles[] = formValue.details.map((detail: any) => ({
+      referenceImage: detail.referenceImage,
+      proof: detail.proof,
+    }));
+
+    this.submitting = true;
+    this.errorMessage = null;
+    this.orderService.createOrder(orderData, files).subscribe({
+      next: (newOrder) => {
+        this.submitting = false;
+        this.router.navigate(['/orders', newOrder.order.id]);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting = false;
+        console.error('Error creating order:', err);
+        this.errorMessage = err.status === 413
+          ? 'Die Dateien sind zu groß (max. 10 MB pro Datei, 20 MB pro Bestellung).'
+          : 'Die Bestellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.';
+      }
+    });
   }
 
   cancel(): void {

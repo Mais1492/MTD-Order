@@ -3,6 +3,7 @@ package com.mtd.mtd_order.model;
 import com.mtd.mtd_order.enums.OrderStatus;
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -10,40 +11,42 @@ import java.util.List;
 public class MtdOrder {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @SequenceGenerator(name = "orderIdGenerator", sequenceName = "mtd_order_seq", initialValue = 10000, allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "orderIdGenerator")
     private Long id;
 
-    // TODO order can be deleted by user as long as status = OPEN
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private OrderStatus status;
 
+    @Column(nullable = false)
     private String commission;
 
-    // wird automatisch vergeben -> companyNumber + fortlaufend
-    private Integer commissionNumber;
+    /** Where the goods for this order come from. */
+    @Column(nullable = false)
+    private String origin;
 
-    // Erstellungsdatum
+    /** Stable, human-readable number: company shorthand followed by its running sequence, e.g. TS-0001. */
+    @Column(nullable = false, unique = true, updatable = false)
+    private String commissionNumber;
+
+    @Column(nullable = false, updatable = false)
     private LocalDateTime creationDate;
 
-    // gewünscht - optional
-    private LocalDateTime deliveryDate;
+    private LocalDate deliveryDate;
 
-    private Boolean strictDeliveryDate;
+    @Column(nullable = false)
+    private boolean strictDeliveryDate;
 
-    @OneToMany(mappedBy = "order")
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Product> products;
 
-    @OneToMany(mappedBy = "order")
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Detail> details;
 
-    // TODO remove
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "company_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "company_id", nullable = false)
     private Company company;
-
-    //@ManyToOne(fetch = FetchType.EAGER)
-    //@JoinColumn(name = "company_id")
-    //private MtdUser user;
 
     public Long getId() {
         return id;
@@ -69,11 +72,19 @@ public class MtdOrder {
         this.commission = commission;
     }
 
-    public Integer getCommissionNumber() {
+    public String getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin;
+    }
+
+    public String getCommissionNumber() {
         return commissionNumber;
     }
 
-    public void setCommissionNumber(Integer commissionNumber) {
+    public void setCommissionNumber(String commissionNumber) {
         this.commissionNumber = commissionNumber;
     }
 
@@ -85,19 +96,19 @@ public class MtdOrder {
         this.creationDate = creationDate;
     }
 
-    public LocalDateTime getDeliveryDate() {
+    public LocalDate getDeliveryDate() {
         return deliveryDate;
     }
 
-    public void setDeliveryDate(LocalDateTime deliveryDate) {
+    public void setDeliveryDate(LocalDate deliveryDate) {
         this.deliveryDate = deliveryDate;
     }
 
-    public Boolean isStrictDeliveryDate() {
+    public boolean isStrictDeliveryDate() {
         return strictDeliveryDate;
     }
 
-    public void setStrictDeliveryDate(Boolean strictDeliveryDate) {
+    public void setStrictDeliveryDate(boolean strictDeliveryDate) {
         this.strictDeliveryDate = strictDeliveryDate;
     }
 
